@@ -349,11 +349,15 @@ function ForgotPasswordScreen({ onBack }: { onBack: () => void }) {
     const em = email.trim().toLowerCase();
     if (!em) { setError("Enter your email address."); return; }
     setLoading(true);
-    const { error: err } = await supabase.auth.resetPasswordForEmail(em, {
-      redirectTo: `${window.location.origin}/`,
-    });
+    try {
+      const res = await fetch("/api/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: em }),
+      });
+      if (!res.ok) { setLoading(false); setError("Could not send reset email. Try again."); return; }
+    } catch { setLoading(false); setError("Network error. Try again."); return; }
     setLoading(false);
-    if (err) { setError("Could not send reset email. Check the address and try again."); return; }
     setSent(true);
   };
 
@@ -1795,8 +1799,10 @@ function AdminStudentList({ state, showToast, setState, session }: {
     const { name, rollNumber, email } = form;
     if (!name.trim() || !rollNumber.trim() || !email.trim()) { setFormErr("All fields are required."); return; }
     if (!email.includes("@")) { setFormErr("Invalid email address."); return; }
-    const dup = state.students.find((s) => s.email.toLowerCase() === email.toLowerCase() && s.id !== editId);
-    if (dup) { setFormErr("A student with this email already exists."); return; }
+    const dupEmail = state.students.find((s) => s.email.toLowerCase() === email.toLowerCase() && s.id !== editId);
+    if (dupEmail) { setFormErr("A student with this email already exists."); return; }
+    const dupRoll = state.students.find((s) => s.rollNumber.toLowerCase() === rollNumber.trim().toLowerCase() && s.id !== editId);
+    if (dupRoll) { setFormErr("A student with this roll number already exists."); return; }
     const tok = await getToken();
 
     if (editId) {
@@ -1821,7 +1827,8 @@ function AdminStudentList({ state, showToast, setState, session }: {
         });
         if (!res.ok) { const d = await res.json(); setFormErr(d.error ?? "Failed to add student."); return; }
       } catch { setFormErr("Network error."); return; }
-      setState((p) => ({ ...p, students: [...p.students, { id: `student-${Date.now()}`, name: name.trim(), rollNumber: rollNumber.trim(), email: email.trim().toLowerCase(), chosenSpecialization: null, assignedSectionId: null, assignedSectionName: null, assignedSeat: null, group: null }] }));
+      // Reload from DB — realtime may also fire but dedup handles it
+      await loadStudentsFromSupabase();
       showToast("Student added.");
     }
     setShowAdd(false);
