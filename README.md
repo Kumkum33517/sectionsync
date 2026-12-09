@@ -25,6 +25,7 @@ Admins upload a student list, open a specialization-selection window, finalize s
 - Self-select lab group (G1/G2) based on available capacity
 - Send, accept, or reject section swap requests with other students
 - Dashboard shows current section and group at a glance
+- Forgot password — reset link sent to NCU email via Supabase
 
 ---
 
@@ -56,6 +57,7 @@ Admins upload a student list, open a specialization-selection window, finalize s
 | POST | /api/book-seat | Student | Atomic seat booking |
 | POST | /api/student-group | Student | Save group selection |
 | GET/POST/PUT | /api/student-swaps | Student | Swap request lifecycle |
+| POST | /api/reset-password | All | Send password reset email |
 
 ---
 
