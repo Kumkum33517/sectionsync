@@ -52,10 +52,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // Check if they are an authorized student
-  const { data: studentRow } = await adminSupabase
-    .from("students").select("id, auth_id").eq("email", em).maybeSingle();
-
   if (!studentRow) {
     // Email authenticated with Supabase Auth but not in students or admins table
     // — deleted or unauthorized user, deny access
