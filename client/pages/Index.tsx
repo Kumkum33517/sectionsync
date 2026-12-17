@@ -395,6 +395,11 @@ function ResetPasswordScreen({ onDone }: { onDone: () => void }) {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
+  // Establish session from the hash tokens Supabase put in the URL
+  useEffect(() => {
+    supabase.auth.getSession(); // triggers Supabase to parse the hash and set the session
+  }, []);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
@@ -2793,7 +2798,11 @@ export default function Index() {
   const [session, setSession]       = useState<Session>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [showForgot, setShowForgot]   = useState(false);
-  const [isRecovery, setIsRecovery]   = useState(false); // true once we know if a session exists
+  // Detect recovery token synchronously before first render
+  const [isRecovery, setIsRecovery]   = useState(() => {
+    const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    return h.get("type") === "recovery";
+  });
   const [state, setState]           = useState<AppState>(() => createInitialData());
   const [adminPage, setAdminPage]   = useState<AdminPage>("dashboard");
   const [studentPage, setStudentPage] = useState<StudentPage>("dashboard");
