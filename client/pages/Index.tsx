@@ -1,14 +1,5 @@
 import { supabase } from "@/lib/supabase";
 
-// Kick off public data fetch immediately at module load — before React mounts.
-// By the time the user types their password, this is already done.
-const _prefetch = Promise.all([
-  supabase.from("specializations").select("*").order("name"),
-  supabase.from("system_config").select("*").eq("id", 1).single(),
-  supabase.from("sections")
-    .select("id, name, capacity, specialization_id, specialization:specialization_id(id,name,batch)")
-    .order("name"),
-]);
 import { createClient } from "@supabase/supabase-js";
 import { FormEvent, useEffect, useState } from "react";
 import * as XLSX from "xlsx";
@@ -2831,8 +2822,11 @@ export default function Index() {
         }
       }
 
-      // Await the prefetch started at module load — data may already be ready
-      const [specsRes, configRes] = await _prefetch.then(([s, c]) => [s, c]);
+      // Load specializations and system config in parallel
+      const [specsRes, configRes] = await Promise.all([
+        supabase.from("specializations").select("*").order("name"),
+        supabase.from("system_config").select("*").eq("id", 1).single(),
+      ]);
 
       if (specsRes.data && specsRes.data.length > 0) {
         const specs: SpecializationDef[] = specsRes.data.map((s: any) => ({
