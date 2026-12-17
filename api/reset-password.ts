@@ -36,17 +36,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ ok: true });
   }
 
+  // resetPasswordForEmail sends the email directly via Supabase's email service
   // @ts-ignore — TS5 type compat
-  const { error } = await adminSupabase.auth.admin.generateLink({
-    type: "recovery",
-    email: em,
-    options: {
-      redirectTo: `${process.env.VITE_SITE_URL ?? "https://sectionsync.vercel.app"}/`,
-    },
+  const { error } = await adminSupabase.auth.resetPasswordForEmail(em, {
+    redirectTo: `${process.env.VITE_SITE_URL ?? "https://sectionsync.vercel.app"}/`,
   });
 
   if (error) {
-    console.error("[reset-password] generateLink error:", error.message);
+    console.error("[reset-password] resetPasswordForEmail error:", error.message);
     // Still return 200 — don't leak whether email exists
     return res.status(200).json({ ok: true });
   }

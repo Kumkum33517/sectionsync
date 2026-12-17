@@ -3126,7 +3126,7 @@ export default function Index() {
             {adminPage === "students"        && <AdminStudents state={state} />}
             {adminPage === "student-list"    && <AdminStudentList state={state} showToast={showToast} setState={setState} session={session} />}
             {adminPage === "admin-access"    && <AdminAccessManagement state={state} showToast={showToast} setState={setState} currentEmail={session.email} session={session} />}
-k            {adminPage === "change-password" && <ChangePasswordPage session={session} showToast={showToast} />}
+            {adminPage === "change-password" && <ChangePasswordPage session={session} showToast={showToast} />}
           </>
         )}
         {!isAdmin && liveMe && (
